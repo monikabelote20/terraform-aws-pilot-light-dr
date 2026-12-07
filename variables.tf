@@ -53,6 +53,25 @@ variable "failure_threshold" {
   default     = 3
 }
 
+variable "pilot_light" {
+  description = <<-EOT
+    Recovery-region compute kept at zero instances until failover. Set to null to manage
+    compute elsewhere. subnet_ids are private subnets in the secondary region; target_group_arns
+    are the recovery load balancer's target groups.
+  EOT
+  type = object({
+    ami_id                = string
+    subnet_ids            = list(string)
+    instance_type         = optional(string, "t3.medium")
+    security_group_ids    = optional(list(string), [])
+    target_group_arns     = optional(list(string), [])
+    instance_profile_name = optional(string)
+    max_size              = optional(number, 4)
+    user_data             = optional(string, "")
+  })
+  default = null
+}
+
 variable "tags" {
   description = "Tags added to every resource the module creates."
   type        = map(string)

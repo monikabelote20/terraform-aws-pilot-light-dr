@@ -42,6 +42,15 @@ module "dr" {
     zone_id  = "Z215JYRZR1TBD5"
   }
 
+  pilot_light = {
+    ami_id             = "ami-0123456789abcdef0"
+    subnet_ids         = ["subnet-0aaa1111bbbb2222c", "subnet-0ddd3333eeee4444f"]
+    security_group_ids = ["sg-0123456789abcdef0"]
+    target_group_arns  = ["arn:aws:elasticloadbalancing:eu-central-1:123456789012:targetgroup/shop-dr/0123456789abcdef"]
+    instance_type      = "m7i.large"
+    max_size           = 6
+  }
+
   tags = {
     Project = "shop"
     Owner   = "platform"
@@ -50,4 +59,8 @@ module "dr" {
 
 output "record_fqdn" {
   value = module.dr.record_fqdn
+}
+
+output "secondary_asg_name" {
+  value = module.dr.secondary_asg_name
 }

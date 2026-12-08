@@ -1,5 +1,7 @@
 # terraform-aws-pilot-light-dr
 
+[![ci](https://github.com/monikabelote20/terraform-aws-pilot-light-dr/actions/workflows/ci.yml/badge.svg)](https://github.com/monikabelote20/terraform-aws-pilot-light-dr/actions/workflows/ci.yml)
+
 Terraform module for a **pilot-light** disaster-recovery setup across two AWS regions.
 
 In a pilot-light design the recovery region keeps only the pieces that are slow to rebuild
@@ -91,6 +93,29 @@ failover procedure is in [`docs/runbook.md`](docs/runbook.md).
 | `record_fqdn` | Fully qualified name of the failover record |
 | `secondary_asg_name` | Recovery Auto Scaling group name (null without `pilot_light`) |
 | `secondary_launch_template_id` | Recovery launch template ID (null without `pilot_light`) |
+
+## Failing over
+
+[`scripts/failover.sh`](scripts/failover.sh) scales the recovery group and waits until the
+instances are in service:
+
+```bash
+scripts/failover.sh up   --region eu-central-1 --desired 4 --min 2
+scripts/failover.sh down --region eu-central-1      # back to zero after failback
+```
+
+It reads the group name from `terraform output` when `--asg` isn't given. The full procedure,
+including promoting the database, is in [`docs/runbook.md`](docs/runbook.md).
+
+## Development
+
+```bash
+terraform fmt -recursive
+cd examples/basic && terraform init -backend=false && terraform validate
+shellcheck scripts/*.sh
+```
+
+CI runs the same checks on every push and pull request.
 
 ## How failover timing works
 

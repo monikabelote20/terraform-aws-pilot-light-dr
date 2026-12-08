@@ -1,6 +1,11 @@
 variable "name" {
   description = "Short name used in resource names and tags, e.g. \"shop\"."
   type        = string
+
+  validation {
+    condition     = can(regex("^[a-z][a-z0-9-]{0,31}$", var.name))
+    error_message = "name must start with a letter and use only lowercase letters, digits and hyphens (max 32)."
+  }
 }
 
 variable "hosted_zone_id" {
@@ -33,6 +38,11 @@ variable "health_check_protocol" {
   description = "Protocol Route 53 uses to probe the primary endpoint."
   type        = string
   default     = "HTTPS"
+
+  validation {
+    condition     = contains(["HTTP", "HTTPS"], var.health_check_protocol)
+    error_message = "health_check_protocol must be HTTP or HTTPS."
+  }
 }
 
 variable "health_check_port" {
@@ -45,12 +55,22 @@ variable "health_check_path" {
   description = "Path that returns 2xx/3xx when the primary region is healthy."
   type        = string
   default     = "/healthz"
+
+  validation {
+    condition     = startswith(var.health_check_path, "/")
+    error_message = "health_check_path must start with /."
+  }
 }
 
 variable "failure_threshold" {
   description = "Consecutive failed checks before Route 53 fails over (each check is 30 seconds apart)."
   type        = number
   default     = 3
+
+  validation {
+    condition     = var.failure_threshold >= 1 && var.failure_threshold <= 10
+    error_message = "failure_threshold must be between 1 and 10."
+  }
 }
 
 variable "pilot_light" {
@@ -70,6 +90,14 @@ variable "pilot_light" {
     user_data             = optional(string, "")
   })
   default = null
+
+  validation {
+    condition = var.pilot_light == null || try(
+      var.pilot_light.max_size >= 1 && length(var.pilot_light.subnet_ids) > 0,
+      false
+    )
+    error_message = "pilot_light needs at least one subnet and max_size of 1 or more."
+  }
 }
 
 variable "tags" {

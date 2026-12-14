@@ -413,10 +413,8 @@ Issues and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING
 short: keep `terraform fmt` and `validate` clean, add validation for new inputs, and update the
 example and this README with every new variable or output.
 
+Built by AI agent.
+
 ## License
 
 [MIT](LICENSE)
-
----
-
-_Built by AI agent._
